@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Snowline Descent Privacy Policy</title>
-  <meta name="description" content="How Snowline Descent handles your game saves, settings, and support requests.">
+  <meta name="description" content="How Snowline Descent handles your game saves, optional gameplay analytics, and support requests.">
   <link rel="stylesheet" href="/site.css">
   <link rel="canonical" href="https://snowlinedescent.com/privacy/">
 </head>
@@ -13,18 +13,47 @@
     <header>
       <p class="game"><a href="/">Snowline Descent</a></p>
       <h1>Privacy policy</h1>
-      <p>This policy covers the iPhone game and its support pages.</p>
+      <p>This policy covers the Snowline Descent iPhone game and its support pages. Michel Azar publishes the game and is responsible for the personal data described here. You can contact the publisher through <a href="/support/">Snowline Descent support</a>.</p>
     </header>
 
     <section>
       <h2>Game data</h2>
-      <p>Snowline Descent saves your best times, course progress, challenges, unlocks, rider and gear selections, and settings on your device. The game uses this information to restore your progress and preferences. It has no game account, game-operated cloud sync, ads, or advertising tracking.</p>
+      <p>Snowline Descent saves your best times, course progress, challenges, unlocks, rider and gear selections, and settings on your device. The game uses this information to restore your progress and preferences. You can play without signing up. The game has no cloud saves or ads.</p>
       <p>The data stays on your device until you clear it. Use <strong>Settings → Reset progress</strong> to clear gameplay progress. To remove the app and its local data, choose <strong>Delete App</strong> on your iPhone. Offloading retains its documents and data.</p>
     </section>
 
     <section>
-      <h2>Apple services</h2>
-      <p>Apple handles App Store and TestFlight downloads, diagnostics, and any feedback you choose to share through its services. Apple describes its practices in the <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>.</p>
+      <h2>Optional gameplay analytics</h2>
+      <p>In versions that offer gameplay analytics, sharing starts off and is optional. The game works either way. If you choose to share, we use Google Analytics for Firebase to understand how people play, find trouble spots, and improve the game.</p>
+      <ul>
+        <li>Gameplay data includes race starts, finishes, and falls, along with the course or route, elapsed time, stars, the rider and gear you used, and the app build number. Fall sections refer to places on the course inside the game.</li>
+        <li>Google Analytics also receives standard app and session data, such as app and operating system versions, device model, language, session activity, an app-instance identifier, and a randomly assigned Firebase user ID. Google Analytics can use your IP address to derive general location information. The game does not request your iPhone’s precise location.</li>
+      </ul>
+      <p>We use this data for analytics and game improvement. We do not sell it or use it for advertising, ad personalization, or tracking you across other companies’ apps or websites.</p>
+      <p>Open <strong>Settings → Gameplay analytics</strong> to turn sharing off at any time and stop collecting new gameplay analytics. Google Analytics retains user-level data under our property’s retention settings unless it is deleted sooner.</p>
+    </section>
+
+    <section aria-labelledby="delete-analytics">
+      <h2 id="delete-analytics">Delete gameplay analytics</h2>
+      <p>In <strong>Settings → Gameplay analytics</strong>, choose <strong>Delete analytics data</strong> and confirm. The game turns sharing off immediately and asks Google to delete Analytics data associated with the randomly assigned Firebase user ID used for your gameplay analytics on this installation. If you are offline, the game saves the request and retries when it can connect.</p>
+      <p>The status <strong>Google accepted deletion</strong> means Google received and accepted the request for processing. Existing aggregate reports may still include totals that were calculated before the request. The request leaves your local game progress, settings, and any support correspondence in place. It targets Analytics data under that user ID. It does not directly target data recorded solely under a separate app-instance identifier.</p>
+      <p>We use Firebase Authentication to assign the random ID, Firebase App Check with Apple App Attest to verify that requests came from the app, and a Cloud Function to submit the request. These services process identifiers, verification information, and network information such as IP addresses. We retain a limited request record, including a hashed identifier and the acceptance time, to track requests and avoid sending duplicates. Firebase Authentication records, verification records, and deletion receipts are handled separately from gameplay analytics. Contact us through support if you want help with those records or need to make a broader privacy request.</p>
+      <p>Sharing stays off after Google accepts the request. If you opt in again, the game starts a new analytics identity.</p>
+    </section>
+
+    <section>
+      <h2>How Google handles the data</h2>
+      <p>Google provides the analytics, verification, and deletion services described here. Google may process that data outside your country, including in the United States. Google describes its processing and transfer safeguards in its <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a>, <a href="https://firebase.google.com/terms/data-processing-terms">Firebase Data Processing and Security Terms</a>, and <a href="https://support.google.com/analytics/answer/6004245">Google Analytics data safeguards</a>. You can contact us for more information about those safeguards.</p>
+    </section>
+
+    <section id="privacy-choices">
+      <h2>Your privacy choices</h2>
+      <p>Contact us through <a href="/support/">Snowline Descent support</a> to ask about your data or for help exercising your privacy rights. Depending on where you live, you may have the right to access, correct, delete, restrict, or receive a copy of your data, or to object to its use. Where applicable, you can also contact your local data protection authority.</p>
+    </section>
+
+    <section>
+      <h2>Diagnostics and feedback</h2>
+      <p>Apple may share app usage information, crash reports, and feedback you submit, such as comments or screenshots. We use this information to fix issues and improve the game. These records are handled separately from optional gameplay analytics and the in-game deletion request. See the <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a>.</p>
     </section>
 
     <section>
