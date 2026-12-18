@@ -1,0 +1,64 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #edf7ff;
+  background: #0c192a;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(155deg, #1a3652, #0c192a 38rem);
+}
+
+main {
+  width: min(42rem, calc(100% - 2.5rem));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+.game {
+  color: #b3e5f4;
+  font-weight: 700;
+  margin: 0 0 .5rem;
+}
+
+h1,
+h2 {
+  line-height: 1.16;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2.35rem, 7vw, 3.75rem);
+  letter-spacing: -.035em;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+section,
+nav {
+  padding-block: 1.4rem;
+  border-top: 1px solid #39536d;
+}
+
+p {
+  margin: .7rem 0 0;
+}
+
+a {
+  color: #b3e5f4;
+  text-underline-offset: .2em;
+  overflow-wrap: anywhere;
+}
+
+a:focus-visible {
+  outline: 2px solid #b3e5f4;
+  outline-offset: 4px;
+}
