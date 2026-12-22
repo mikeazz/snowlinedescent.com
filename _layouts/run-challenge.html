@@ -30,15 +30,29 @@
     const courses = new Map([
       ["course_1", "Mountain Run"], ["course_2", "Glacier Drop"], ["course_3", "Twin Crevasses"],
       ["course_4", "Cliffside Drop"], ["course_5", "Switchback Pass"],
-      ["course_6", "Serpentine Ridge"], ["course_7", "Midnight Run"]
+      ["course_6", "Serpentine Ridge"], ["course_7", "Midnight Run"],
+      ["course_8", "Lantern Run"], ["course_9", "Candy Cane Ridge"]
     ]);
-    const query = new URLSearchParams(location.search);
-    const course = courses.get(query.get("course"));
-    const mode = query.get("mode");
-    const time = query.get("t") ?? "";
-    const centiseconds = Number(time);
-    if (course && ["easy", "normal"].includes(mode) && /^\d{1,7}$/.test(time) &&
-        centiseconds > 0 && centiseconds <= 8640000) {
+    function readChallenge(query) {
+      let [id, mode, time] = ["course", "mode", "t"].map(key => query.get(key));
+      if (query.has("run")) {
+        const payloads = query.getAll("run");
+        const encoded = payloads[0];
+        if (payloads.length !== 1 || !encoded || encoded.length > 96 || /[^A-Za-z0-9_-]/.test(encoded) ||
+            encoded.length % 4 === 1) return null;
+        const fields = atob(encoded.replace(/-/g, "+").replace(/_/g, "/")).split(":");
+        if (fields.length !== 4 || fields[0] !== "1") return null;
+        [, id, mode, time] = fields;
+      }
+      const course = courses.get(id);
+      if (!course || !["easy", "normal"].includes(mode) || !time || time.length > 7 || /[^0-9]/.test(time)) return null;
+      const centiseconds = Number(time);
+      return centiseconds > 0 && centiseconds <= 8640000 ? { course, mode, centiseconds } : null;
+    }
+
+    const challenge = readChallenge(new URLSearchParams(location.search));
+    if (challenge) {
+      const { course, mode, centiseconds } = challenge;
       const minutes = Math.floor(centiseconds / 6000);
       const seconds = String(Math.floor(centiseconds / 100) % 60).padStart(2, "0");
       const hundredths = String(centiseconds % 100).padStart(2, "0");
