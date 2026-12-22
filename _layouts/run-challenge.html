@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Beat a friend's time in Snowline Descent.">
+  <title>Race challenge · Snowline Descent</title>
+  <link rel="icon" href="/scout.png">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    main { width: min(28rem, calc(100% - 2.5rem)); padding-top: clamp(3rem, 11vh, 7rem); }
+    .scout { border-radius: 24%; margin-bottom: 1.25rem; }
+    #challenge { margin-top: 1.5rem; padding: 1.35rem 1.5rem; border: 1px solid #39536d; border-radius: 18px; background: #11243b; }
+    #time { font-size: 2.1rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .download { display: inline-block; border-radius: 22px; padding: .65rem 1.2rem; margin-top: 1.4rem; background: #ffb34f; color: #0c192a; font-weight: 800; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="scout" src="/scout.png" alt="" width="88" height="88">
+    <p class="game">Snowline Descent</p>
+    <h1>Can you beat my run?</h1>
+    <section id="challenge" hidden>
+      <h2 id="course"></h2>
+      <p><span id="time"></span> to beat</p>
+    </section>
+    <a class="download" href="https://apps.apple.com/app/snowline-descent/id6844191271">Get it on the App Store</a>
+  </main>
+  <script>
+    const courses = new Map([
+      ["course_1", "Mountain Run"], ["course_2", "Glacier Drop"], ["course_3", "Twin Crevasses"],
+      ["course_4", "Cliffside Drop"], ["course_5", "Switchback Pass"],
+      ["course_6", "Serpentine Ridge"], ["course_7", "Midnight Run"]
+    ]);
+    const query = new URLSearchParams(location.search);
+    const course = courses.get(query.get("course"));
+    const mode = query.get("mode");
+    const time = query.get("t") ?? "";
+    const centiseconds = Number(time);
+    if (course && ["easy", "normal"].includes(mode) && /^\d{1,7}$/.test(time) &&
+        centiseconds > 0 && centiseconds <= 8640000) {
+      const minutes = Math.floor(centiseconds / 6000);
+      const seconds = String(Math.floor(centiseconds / 100) % 60).padStart(2, "0");
+      const hundredths = String(centiseconds % 100).padStart(2, "0");
+      document.querySelector("#course").textContent = course + " · " + (mode === "easy" ? "Easy" : "Normal") + " Mode";
+      document.querySelector("#time").textContent = minutes + ":" + seconds + "." + hundredths;
+      document.querySelector("#challenge").hidden = false;
+    }
+  </script>
+</body>
+</html>
