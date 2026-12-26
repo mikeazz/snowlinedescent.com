@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { readDailyCup, challengeTime } from "../daily-cup.mjs";
+import { readDailyCup, challengeTime, cupLinkAvailability } from "../daily-cup.mjs";
 
 const encode = text => "?cup=" + Buffer.from(text).toString("base64url");
 const golden = "1:20261225:1:1:1,9,5:1834,2013,3802:3,0,4";
@@ -11,6 +11,14 @@ test("archived fixture matches the app lineup and exact stage sum", () => {
     continues: [3, 0, 4], total: 7649 });
   assert.equal(challengeTime(cup.total), "1:16.49");
   assert.deepEqual(readDailyCup(encode("1:20261226:1:1:5,3,9:1,2,3:0,0,0")).ids, [5, 3, 9]);
+});
+
+test("the link stays open through the next UTC day regardless of timezone", () => {
+  const cup = readDailyCup(encode(golden));
+  for (const instant of ["2026-12-25T23:59:00Z", "2026-12-26T00:00:00Z", "2026-12-26T15:59:59.999-08:00"])
+    assert.equal(cupLinkAvailability(cup.date, Date.parse(instant)).status, "open");
+  assert.equal(cupLinkAvailability(cup.date, Date.parse("2026-12-27T10:00:00+10:00")).status, "expired");
+  assert.equal(cupLinkAvailability(cup.date, Date.parse("2026-12-24T23:59:59Z")).status, "upcoming");
 });
 
 test("rejects malformed, impossible, mixed, and unsupported Cup payloads", () => {
@@ -32,14 +40,15 @@ test("existing associated paths and single-run formats still render", async () =
   assert.match(JSON.stringify(association), /\/qa-challenge\//);
   assert.match(layout, /https:\/\/apps.apple.com\/app\/snowline-descent\/id6844191271/);
   const script = layout.split('<script type="module">')[1].split("</script>")[0].replace(/^.*import .*$/m, "");
-  function render(search) {
+  function render(search, now = Date.parse("2026-12-26T12:00:00Z")) {
     const nodes = new Map();
     const element = () => ({ hidden: true, append() {} });
     const document = { createElement: element, querySelector(id) {
       if (!nodes.has(id)) nodes.set(id, element());
       return nodes.get(id);
     } };
-    new Function("document", "location", "readDailyCup", "challengeTime", script)(document, { search }, readDailyCup, challengeTime);
+    new Function("document", "location", "readDailyCup", "challengeTime", "cupLinkAvailability", script)
+      (document, { search }, readDailyCup, challengeTime, date => cupLinkAvailability(date, now));
     return nodes;
   }
   for (const search of ["?course=course_1&mode=normal&t=1234", "?run=" + Buffer.from("1:course_1:normal:1234").toString("base64url")]) {
@@ -48,4 +57,5 @@ test("existing associated paths and single-run formats still render", async () =
   }
   assert.equal(render(encode(golden)).get("#cup-total").textContent, "1:16.49");
   assert.equal(render("?cup=invalid!").get("#cup-invalid").hidden, false);
+  assert.match(render(encode(golden), Date.parse("2026-12-27T00:00:00Z")).get("#cup-invalid").textContent, /expired/);
 });

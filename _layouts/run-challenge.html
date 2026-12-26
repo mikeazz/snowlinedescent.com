@@ -27,15 +27,16 @@
     <section id="daily-cup" hidden>
       <h2>Daily Cup</h2>
       <p id="cup-date"></p>
+      <p id="cup-deadline"></p>
       <p><strong id="cup-total"></strong> to beat</p>
       <ol id="cup-splits"></ol>
       <p>Normal handling · No gear assists · +2.00 s per continue</p>
     </section>
-    <p id="cup-invalid" hidden>This Daily Cup link is invalid or requires a newer version.</p>
+    <p id="cup-invalid" hidden></p>
     <a class="download" href="https://apps.apple.com/app/snowline-descent/id6844191271">Get it on the App Store</a>
   </main>
   <script type="module">
-    import { readDailyCup, challengeTime } from "/daily-cup.mjs";
+    import { readDailyCup, challengeTime, cupLinkAvailability } from "/daily-cup.mjs";
     const courses = new Map([
       ["course_1", "Mountain Run"], ["course_2", "Glacier Drop"], ["course_3", "Twin Crevasses"],
       ["course_4", "Cliffside Drop"], ["course_5", "Switchback Pass"],
@@ -60,9 +61,12 @@
     }
 
     const cup = readDailyCup(location.search);
-    if (cup) {
+    const availability = cup ? cupLinkAvailability(cup.date) : null;
+    if (availability?.status === "open") {
       document.querySelector("h1").textContent = "Can you beat my Cup?";
       document.querySelector("#cup-date").textContent = cup.date + " UTC";
+      const local = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+      document.querySelector("#cup-deadline").textContent = "Playable until " + local.format(availability.deadline) + " (local time)";
       document.querySelector("#cup-total").textContent = challengeTime(cup.total);
       const list = document.querySelector("#cup-splits");
       cup.ids.forEach((id, i) => {
@@ -73,7 +77,13 @@
         list.append(row);
       });
       document.querySelector("#daily-cup").hidden = false;
-    } else if (cup === null) document.querySelector("#cup-invalid").hidden = false;
+    } else if (cup !== undefined) {
+      const message = document.querySelector("#cup-invalid");
+      message.textContent = availability?.status === "expired" ? "This Daily Cup link has expired. Open the app for today’s Cup." :
+        availability?.status === "upcoming" ? "This Daily Cup hasn’t started yet." :
+        "This Daily Cup link is invalid or requires a newer version.";
+      message.hidden = false;
+    }
 
     const challenge = cup === undefined ? readChallenge(new URLSearchParams(location.search)) : null;
     if (challenge) {

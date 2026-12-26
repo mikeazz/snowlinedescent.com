@@ -36,6 +36,13 @@ export function readDailyCup(search) {
   return { date: iso, ids, times, continues, total: times.reduce((a, b) => a + b, 0) };
 }
 
+export function cupLinkAvailability(date, now = Date.now()) {
+  const start = Date.parse(date + "T00:00:00Z");
+  const deadline = start + 2 * dayMilliseconds;
+  const status = now < start ? "upcoming" : now >= deadline ? "expired" : "open";
+  return { status, deadline };
+}
+
 function triplet(value) {
   const fields = value.split(",");
   return fields.length === 3 && fields.every(field => /^[0-9]{1,7}$/.test(field)) ? fields.map(Number) : null;
