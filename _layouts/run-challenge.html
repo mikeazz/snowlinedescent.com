@@ -10,8 +10,8 @@
   <style>
     main { width: min(28rem, calc(100% - 2.5rem)); padding-top: clamp(3rem, 11vh, 7rem); }
     .scout { border-radius: 24%; margin-bottom: 1.25rem; }
-    #challenge { margin-top: 1.5rem; padding: 1.35rem 1.5rem; border: 1px solid #39536d; border-radius: 18px; background: #11243b; }
-    #time { font-size: 2.1rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    #challenge, #daily-cup { margin-top: 1.5rem; padding: 1.35rem 1.5rem; border: 1px solid #39536d; border-radius: 18px; background: #11243b; }
+    #time, #cup-total { font-size: 2.1rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
     .download { display: inline-block; border-radius: 22px; padding: .65rem 1.2rem; margin-top: 1.4rem; background: #ffb34f; color: #0c192a; font-weight: 800; text-decoration: none; }
   </style>
 </head>
@@ -24,9 +24,18 @@
       <h2 id="course"></h2>
       <p><span id="time"></span> to beat</p>
     </section>
+    <section id="daily-cup" hidden>
+      <h2>Daily Cup</h2>
+      <p id="cup-date"></p>
+      <p><strong id="cup-total"></strong> to beat</p>
+      <ol id="cup-splits"></ol>
+      <p>Normal handling · No gear assists · +2.00 s per continue</p>
+    </section>
+    <p id="cup-invalid" hidden>This Daily Cup link is invalid or requires a newer version.</p>
     <a class="download" href="https://apps.apple.com/app/snowline-descent/id6844191271">Get it on the App Store</a>
   </main>
-  <script>
+  <script type="module">
+    import { readDailyCup, challengeTime } from "/daily-cup.mjs";
     const courses = new Map([
       ["course_1", "Mountain Run"], ["course_2", "Glacier Drop"], ["course_3", "Twin Crevasses"],
       ["course_4", "Cliffside Drop"], ["course_5", "Switchback Pass"],
@@ -50,14 +59,27 @@
       return centiseconds > 0 && centiseconds <= 8640000 ? { course, mode, centiseconds } : null;
     }
 
-    const challenge = readChallenge(new URLSearchParams(location.search));
+    const cup = readDailyCup(location.search);
+    if (cup) {
+      document.querySelector("h1").textContent = "Can you beat my Cup?";
+      document.querySelector("#cup-date").textContent = cup.date + " UTC";
+      document.querySelector("#cup-total").textContent = challengeTime(cup.total);
+      const list = document.querySelector("#cup-splits");
+      cup.ids.forEach((id, i) => {
+        const row = document.createElement("li");
+        const used = cup.continues[i];
+        row.textContent = courses.get("course_" + id) + " · " + challengeTime(cup.times[i]) +
+          " · " + used + (used === 1 ? " continue" : " continues");
+        list.append(row);
+      });
+      document.querySelector("#daily-cup").hidden = false;
+    } else if (cup === null) document.querySelector("#cup-invalid").hidden = false;
+
+    const challenge = cup === undefined ? readChallenge(new URLSearchParams(location.search)) : null;
     if (challenge) {
       const { course, mode, centiseconds } = challenge;
-      const minutes = Math.floor(centiseconds / 6000);
-      const seconds = String(Math.floor(centiseconds / 100) % 60).padStart(2, "0");
-      const hundredths = String(centiseconds % 100).padStart(2, "0");
       document.querySelector("#course").textContent = course + " · " + (mode === "easy" ? "Easy" : "Normal") + " Mode";
-      document.querySelector("#time").textContent = minutes + ":" + seconds + "." + hundredths;
+      document.querySelector("#time").textContent = challengeTime(centiseconds);
       document.querySelector("#challenge").hidden = false;
     }
   </script>

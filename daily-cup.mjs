@@ -1,0 +1,46 @@
+const poolV1 = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const dayMilliseconds = 86_400_000;
+const maxStageTime = 8_640_000;
+
+export function readDailyCup(search) {
+  const values = search.replace(/^\?/, "").split("&").map(part => {
+    const separator = part.indexOf("=");
+    return separator < 0 ? [part, ""] : [part.slice(0, separator), part.slice(separator + 1)];
+  });
+  const payloads = values.filter(([key]) => key === "cup");
+  if (payloads.length === 0) return undefined;
+  if (payloads.length !== 1 || values.some(([key]) => ["run", "course", "mode", "t"].includes(key))) return null;
+  const encoded = payloads[0][1];
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(encoded) || encoded.length % 4 === 1) return null;
+  const fields = atob(encoded.replace(/-/g, "+").replace(/_/g, "/")).split(":");
+  if (fields.length !== 7 || fields[0] !== "1" || fields[2] !== "1" || fields[3] !== "1") return null;
+  const day = fields[1];
+  if (!/^[0-9]{8}$/.test(day) || day.startsWith("0000")) return null;
+  const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
+  const date = new Date(iso + "T00:00:00Z");
+  if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== iso) return null;
+
+  // Date ordinal, Park–Miller, and the versioned three-draw shuffle mirror the app.
+  let state = +date / dayMilliseconds + 719163;
+  const roster = [...poolV1];
+  for (let i = 0; i < 3; i++) {
+    state = state * 48271 % 2147483647;
+    const pick = i + state % (roster.length - i);
+    [roster[i], roster[pick]] = [roster[pick], roster[i]];
+  }
+  const ids = roster.slice(0, 3);
+  if (fields[4] !== ids.join(",")) return null;
+  const times = triplet(fields[5]);
+  const continues = triplet(fields[6]);
+  if (!times || !continues || times.some((time, i) => time > maxStageTime || time <= continues[i] * 200)) return null;
+  return { date: iso, ids, times, continues, total: times.reduce((a, b) => a + b, 0) };
+}
+
+function triplet(value) {
+  const fields = value.split(",");
+  return fields.length === 3 && fields.every(field => /^[0-9]{1,7}$/.test(field)) ? fields.map(Number) : null;
+}
+
+export function challengeTime(cs) {
+  return `${Math.floor(cs / 6000)}:${String(Math.floor(cs / 100) % 60).padStart(2, "0")}.${String(cs % 100).padStart(2, "0")}`;
+}
