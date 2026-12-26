@@ -1,4 +1,5 @@
 const poolV1 = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const poolV2 = [...poolV1, 10];
 const dayMilliseconds = 86_400_000;
 const maxStageTime = 8_640_000;
 
@@ -13,7 +14,11 @@ export function readDailyCup(search) {
   const encoded = payloads[0][1];
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(encoded) || encoded.length % 4 === 1) return null;
   const fields = atob(encoded.replace(/-/g, "+").replace(/_/g, "/")).split(":");
-  if (fields.length !== 7 || fields[0] !== "1" || fields[2] !== "1" || fields[3] !== "1") return null;
+  if (fields.length !== 7 || fields[0] !== "1") return null;
+  const [, , selection, rules] = fields;
+  const pool = selection === "1" && ["1", "2"].includes(rules) ? poolV1 :
+    selection === "2" && rules === "2" ? poolV2 : null;
+  if (!pool) return null;
   const day = fields[1];
   if (!/^[0-9]{8}$/.test(day) || day.startsWith("0000")) return null;
   const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
@@ -22,7 +27,7 @@ export function readDailyCup(search) {
 
   // Date ordinal, Park–Miller, and the versioned three-draw shuffle mirror the app.
   let state = +date / dayMilliseconds + 719163;
-  const roster = [...poolV1];
+  const roster = [...pool];
   for (let i = 0; i < 3; i++) {
     state = state * 48271 % 2147483647;
     const pick = i + state % (roster.length - i);
@@ -33,7 +38,7 @@ export function readDailyCup(search) {
   const times = triplet(fields[5]);
   const continues = triplet(fields[6]);
   if (!times || !continues || times.some((time, i) => time > maxStageTime || time <= continues[i] * 200)) return null;
-  return { date: iso, ids, times, continues, total: times.reduce((a, b) => a + b, 0) };
+  return { date: iso, rules: Number(fields[3]), ids, times, continues, total: times.reduce((a, b) => a + b, 0) };
 }
 
 export function cupLinkAvailability(date, now = Date.now()) {

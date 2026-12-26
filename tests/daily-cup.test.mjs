@@ -4,13 +4,22 @@ import test from "node:test";
 import { readDailyCup, challengeTime, cupLinkAvailability } from "../daily-cup.mjs";
 
 const encode = text => "?cup=" + Buffer.from(text).toString("base64url");
+const mirror = "1:20270113:2:2:3,10,4:1000,2000,3000:0,0,0";
 const golden = "1:20261225:1:1:1,9,5:1834,2013,3802:3,0,4";
 test("archived fixture matches the app lineup and exact stage sum", () => {
   const cup = readDailyCup(encode(golden));
-  assert.deepEqual(cup, { date: "2026-12-25", ids: [1, 9, 5], times: [1834, 2013, 3802],
+  assert.deepEqual(cup, { date: "2026-12-25", rules: 1, ids: [1, 9, 5], times: [1834, 2013, 3802],
     continues: [3, 0, 4], total: 7649 });
   assert.equal(challengeTime(cup.total), "1:16.49");
   assert.deepEqual(readDailyCup(encode("1:20261226:1:1:5,3,9:1,2,3:0,0,0")).ids, [5, 3, 9]);
+});
+
+test("can preview new pool links while the initial schedule keeps the baseline active", () => {
+  assert.deepEqual(readDailyCup(encode(mirror)).ids, [3, 10, 4]);
+  assert.equal(readDailyCup(encode(mirror.replace(":2:2:", ":2:1:"))), null);
+  const schedule = JSON.parse(readFileSync(new URL("../daily-cup-schedule.json", import.meta.url), "utf8"));
+  assert.equal(schedule.schema, 1);
+  assert.ok(Array.isArray(schedule.pools));
 });
 
 test("the link stays open through the next UTC day regardless of timezone", () => {
@@ -23,7 +32,7 @@ test("the link stays open through the next UTC day regardless of timezone", () =
 
 test("rejects malformed, impossible, mixed, and unsupported Cup payloads", () => {
   for (const invalid of [golden.replace("1:2026", "2:2026"), golden.replace("25:1:1", "25:2:1"),
-    golden.replace("25:1:1", "25:1:2"), golden.replace("20261225", "20260230"),
+    golden.replace("25:1:1", "25:1:3"), golden.replace("20261225", "20260230"),
     golden.replace("1,9,5", "1,1,5"), golden.replace("1,9,5", "1,5,9"),
     golden.replace("1,9,5", "1,9,10"), golden.replace("1834", "0"), golden.replace("1834", "600"),
     golden.replace("1834", "8640001"), golden.replace("3,0,4", "3,0"), golden.replace("3,0,4", "-3,0,4")])
@@ -56,6 +65,12 @@ test("existing associated paths and single-run formats still render", async () =
     assert.equal(readDailyCup(search), undefined);
   }
   assert.equal(render(encode(golden)).get("#cup-total").textContent, "1:16.49");
+  assert.match(render(encode(golden)).get("#cup-rules").textContent, /Gear is cosmetic/);
+  const equipped = encode(golden.replace("25:1:1", "25:1:2"));
+  assert.equal(readDailyCup(equipped).rules, 2);
+  assert.equal(readDailyCup(equipped).total, 7649);
+  assert.match(render(equipped).get("#cup-rules").textContent, /Equipped gear effects apply/);
+  assert.equal(render(encode(mirror), Date.parse("2027-01-13T12:00:00Z")).get("#cup-total").textContent, "1:00.00");
   assert.equal(render("?cup=invalid!").get("#cup-invalid").hidden, false);
   assert.match(render(encode(golden), Date.parse("2026-12-27T00:00:00Z")).get("#cup-invalid").textContent, /expired/);
 });

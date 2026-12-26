@@ -30,7 +30,7 @@
       <p id="cup-deadline"></p>
       <p><strong id="cup-total"></strong> to beat</p>
       <ol id="cup-splits"></ol>
-      <p>Normal handling · No gear assists · +2.00 s per continue</p>
+      <p id="cup-rules"></p>
     </section>
     <p id="cup-invalid" hidden></p>
     <a class="download" href="https://apps.apple.com/app/snowline-descent/id6844191271">Get it on the App Store</a>
@@ -41,7 +41,7 @@
       ["course_1", "Mountain Run"], ["course_2", "Glacier Drop"], ["course_3", "Twin Crevasses"],
       ["course_4", "Cliffside Drop"], ["course_5", "Switchback Pass"],
       ["course_6", "Serpentine Ridge"], ["course_7", "Midnight Run"],
-      ["course_8", "Lantern Run"], ["course_9", "Candy Cane Ridge"]
+      ["course_8", "Lantern Run"], ["course_9", "Candy Cane Ridge"], ["course_10", "Mirror Basin"]
     ]);
     function readChallenge(query) {
       let [id, mode, time] = ["course", "mode", "t"].map(key => query.get(key));
@@ -68,6 +68,8 @@
       const local = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
       document.querySelector("#cup-deadline").textContent = "Playable until " + local.format(availability.deadline) + " (local time)";
       document.querySelector("#cup-total").textContent = challengeTime(cup.total);
+      const gear = cup.rules === 2 ? "Equipped gear effects apply" : "Gear is cosmetic in this Cup";
+      document.querySelector("#cup-rules").textContent = "Normal handling · " + gear + " · +2.00 s per continue";
       const list = document.querySelector("#cup-splits");
       cup.ids.forEach((id, i) => {
         const row = document.createElement("li");
