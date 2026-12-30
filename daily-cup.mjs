@@ -14,27 +14,32 @@ export function readDailyCup(search) {
   const encoded = payloads[0][1];
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(encoded) || encoded.length % 4 === 1) return null;
   const fields = atob(encoded.replace(/-/g, "+").replace(/_/g, "/")).split(":");
-  if (fields.length !== 7 || fields[0] !== "1") return null;
-  const [, , selection, rules] = fields;
-  const pool = selection === "1" && ["1", "2"].includes(rules) ? poolV1 :
-    selection === "2" && rules === "2" ? poolV2 : null;
-  if (!pool) return null;
+  if (fields.length !== 7) return null;
+  const [format, , selection, rules] = fields;
+  if (!["1", "2"].includes(format) || !/^[1-9][0-9]{0,6}$/.test(selection) || !["1", "2"].includes(rules))
+    return null;
   const day = fields[1];
   if (!/^[0-9]{8}$/.test(day) || day.startsWith("0000")) return null;
   const iso = `${day.slice(0, 4)}-${day.slice(4, 6)}-${day.slice(6, 8)}`;
   const date = new Date(iso + "T00:00:00Z");
   if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== iso) return null;
 
-  // Date ordinal, Park–Miller, and the versioned three-draw shuffle mirror the app.
-  let state = +date / dayMilliseconds + 719163;
-  const roster = [...pool];
-  for (let i = 0; i < 3; i++) {
-    state = state * 48271 % 2147483647;
-    const pick = i + state % (roster.length - i);
-    [roster[i], roster[pick]] = [roster[pick], roster[i]];
+  const ids = triplet(fields[4]);
+  if (!ids || ids.some(id => id <= 0) || new Set(ids).size !== 3 || fields[4] !== ids.join(",")) return null;
+
+  if (format === "1") {
+    const pool = selection === "1" ? poolV1 : selection === "2" && rules === "2" ? poolV2 : null;
+    if (!pool) return null;
+    // The original links use the same date ordinal and three draws as the app.
+    let state = +date / dayMilliseconds + 719163;
+    const roster = [...pool];
+    for (let i = 0; i < 3; i++) {
+      state = state * 48271 % 2147483647;
+      const pick = i + state % (roster.length - i);
+      [roster[i], roster[pick]] = [roster[pick], roster[i]];
+    }
+    if (fields[4] !== roster.slice(0, 3).join(",")) return null;
   }
-  const ids = roster.slice(0, 3);
-  if (fields[4] !== ids.join(",")) return null;
   const times = triplet(fields[5]);
   const continues = triplet(fields[6]);
   if (!times || !continues || times.some((time, i) => time > maxStageTime || time <= continues[i] * 200)) return null;

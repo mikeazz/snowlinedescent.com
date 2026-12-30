@@ -22,6 +22,14 @@ test("can preview new pool links while the initial schedule keeps the baseline a
   assert.ok(Array.isArray(schedule.pools));
 });
 
+test("embedded links use the sender’s ordered lineup across app versions", () => {
+  const future = "2:20270113:3:2:9,1,5:1000,2000,3000:0,0,0";
+  assert.deepEqual(readDailyCup(encode(future)).ids, [9, 1, 5]);
+  assert.deepEqual(readDailyCup(encode(future.replace("9,1,5", "9,1,11"))).ids, [9, 1, 11]);
+  assert.equal(readDailyCup(encode(future.replace("9,1,5", "9,1,9"))), null);
+  assert.equal(readDailyCup(encode(future.replace(":3:2:", ":3:3:"))), null);
+});
+
 test("the link stays open through the next UTC day regardless of timezone", () => {
   const cup = readDailyCup(encode(golden));
   for (const instant of ["2026-12-25T23:59:00Z", "2026-12-26T00:00:00Z", "2026-12-26T15:59:59.999-08:00"])
@@ -31,7 +39,7 @@ test("the link stays open through the next UTC day regardless of timezone", () =
 });
 
 test("rejects malformed, impossible, mixed, and unsupported Cup payloads", () => {
-  for (const invalid of [golden.replace("1:2026", "2:2026"), golden.replace("25:1:1", "25:2:1"),
+  for (const invalid of [golden.replace("1:2026", "3:2026"), golden.replace("25:1:1", "25:2:1"),
     golden.replace("25:1:1", "25:1:3"), golden.replace("20261225", "20260230"),
     golden.replace("1,9,5", "1,1,5"), golden.replace("1,9,5", "1,5,9"),
     golden.replace("1,9,5", "1,9,10"), golden.replace("1834", "0"), golden.replace("1834", "600"),
@@ -47,7 +55,12 @@ test("existing associated paths and single-run formats still render", async () =
   const association = JSON.parse(readFileSync(new URL("../.well-known/apple-app-site-association", import.meta.url), "utf8"));
   assert.match(JSON.stringify(association), /\/challenge\//);
   assert.match(JSON.stringify(association), /\/qa-challenge\//);
-  assert.match(layout, /https:\/\/apps.apple.com\/app\/snowline-descent\/id6844191271/);
+  const store = new URL(layout.match(/<a class="download" href="([^"]+)"/)[1].replaceAll("&amp;", "&"));
+  assert.equal(store.origin, "https://apps.apple.com");
+  assert.equal(store.pathname, "/app/apple-store/id6844191271");
+  assert.equal(store.searchParams.get("pt"), "129650247");
+  assert.equal(store.searchParams.get("ct"), "web-challenge");
+  assert.equal(store.searchParams.get("mt"), "8");
   const script = layout.split('<script type="module">')[1].split("</script>")[0].replace(/^.*import .*$/m, "");
   function render(search, now = Date.parse("2026-12-26T12:00:00Z")) {
     const nodes = new Map();
@@ -71,6 +84,9 @@ test("existing associated paths and single-run formats still render", async () =
   assert.equal(readDailyCup(equipped).total, 7649);
   assert.match(render(equipped).get("#cup-rules").textContent, /Equipped gear effects apply/);
   assert.equal(render(encode(mirror), Date.parse("2027-01-13T12:00:00Z")).get("#cup-total").textContent, "1:00.00");
+  const embedded = render(encode("2:20270113:3:2:9,1,5:1000,2000,3000:0,0,0"), Date.parse("2027-01-13T12:00:00Z"));
+  assert.equal(embedded.get("#daily-cup").hidden, false);
+  assert.equal(embedded.get("#cup-total").textContent, "1:00.00");
   assert.equal(render("?cup=invalid!").get("#cup-invalid").hidden, false);
   assert.match(render(encode(golden), Date.parse("2026-12-27T00:00:00Z")).get("#cup-invalid").textContent, /expired/);
 });
