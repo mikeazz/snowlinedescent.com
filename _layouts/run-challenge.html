@@ -28,7 +28,7 @@
       <h2>Daily Cup</h2>
       <p id="cup-date"></p>
       <p id="cup-deadline"></p>
-      <p><strong id="cup-total"></strong> to beat</p>
+      <p><strong id="cup-total"></strong> <span id="cup-total-label">to beat</span></p>
       <ol id="cup-splits"></ol>
       <p id="cup-rules"></p>
     </section>
@@ -62,12 +62,15 @@
 
     const cup = readDailyCup(location.search);
     const availability = cup ? cupLinkAvailability(cup.date) : null;
-    if (availability?.status === "open") {
-      document.querySelector("h1").textContent = "Can you beat my Cup?";
+    if (availability?.status === "open" || availability?.status === "expired") {
+      const expired = availability.status === "expired";
+      document.querySelector("h1").textContent = expired ? "Past Daily Cup" : "Can you beat my Cup?";
       document.querySelector("#cup-date").textContent = cup.date + " UTC";
       const local = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
-      document.querySelector("#cup-deadline").textContent = "Playable until " + local.format(availability.deadline) + " (local time)";
+      document.querySelector("#cup-deadline").textContent = expired ? "This Cup has ended." :
+        "Playable until " + local.format(availability.deadline) + " (local time)";
       document.querySelector("#cup-total").textContent = challengeTime(cup.total);
+      document.querySelector("#cup-total-label").textContent = expired ? "total time" : "to beat";
       const gear = cup.rules === 2 ? "Equipped gear effects apply" : "Gear is cosmetic in this Cup";
       document.querySelector("#cup-rules").textContent = "Normal handling · " + gear + " · +2.00 s per continue";
       const list = document.querySelector("#cup-splits");
@@ -81,8 +84,7 @@
       document.querySelector("#daily-cup").hidden = false;
     } else if (cup !== undefined) {
       const message = document.querySelector("#cup-invalid");
-      message.textContent = availability?.status === "expired" ? "This Daily Cup link has expired. Open the app for today’s Cup." :
-        availability?.status === "upcoming" ? "This Daily Cup hasn’t started yet." :
+      message.textContent = availability?.status === "upcoming" ? "This Daily Cup hasn’t started yet." :
         "This Daily Cup link is invalid or requires a newer version.";
       message.hidden = false;
     }

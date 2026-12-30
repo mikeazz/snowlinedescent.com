@@ -64,7 +64,7 @@ test("existing associated paths and single-run formats still render", async () =
   const script = layout.split('<script type="module">')[1].split("</script>")[0].replace(/^.*import .*$/m, "");
   function render(search, now = Date.parse("2026-12-26T12:00:00Z")) {
     const nodes = new Map();
-    const element = () => ({ hidden: true, append() {} });
+    const element = () => ({ hidden: true, children: [], append(child) { this.children.push(child); } });
     const document = { createElement: element, querySelector(id) {
       if (!nodes.has(id)) nodes.set(id, element());
       return nodes.get(id);
@@ -88,5 +88,10 @@ test("existing associated paths and single-run formats still render", async () =
   assert.equal(embedded.get("#daily-cup").hidden, false);
   assert.equal(embedded.get("#cup-total").textContent, "1:00.00");
   assert.equal(render("?cup=invalid!").get("#cup-invalid").hidden, false);
-  assert.match(render(encode(golden), Date.parse("2026-12-27T00:00:00Z")).get("#cup-invalid").textContent, /expired/);
+  const expired = render(encode(golden), Date.parse("2026-12-27T00:00:00Z"));
+  assert.equal(expired.get("h1").textContent, "Past Daily Cup");
+  assert.equal(expired.get("#daily-cup").hidden, false);
+  assert.equal(expired.get("#cup-total").textContent, "1:16.49");
+  assert.equal(expired.get("#cup-total-label").textContent, "total time");
+  assert.equal(expired.get("#cup-splits").children.length, 3);
 });
