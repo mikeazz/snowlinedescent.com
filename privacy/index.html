@@ -18,8 +18,9 @@
 
     <section>
       <h2>Game data</h2>
-      <p>Snowline Descent saves your best times, course progress, challenges, unlocks, rider and gear selections, and settings on your device. The game uses this information to restore your progress and preferences. You can play without signing up. The game has no cloud saves or ads.</p>
-      <p>The data stays on your device until you clear it. Use <strong>Settings → Reset progress</strong> to clear gameplay progress. To remove the app and its local data, choose <strong>Delete App</strong> on your iPhone. Offloading retains its documents and data.</p>
+      <p>Snowline Descent saves your best times, course progress, challenges, unlocks, rider and gear selections, coin balance, daily streak, and settings on your device. The game uses this information to restore your progress and preferences. You can play without signing up. The game has no cloud saves or ads.</p>
+      <p>Your saved progress stays on your device. If you choose to share a race or Daily Cup result, the link contains course and result details such as race times and gate counts. Anyone with the link can view the shared result.</p>
+      <p>Use <strong>Settings → Reset progress</strong> to clear gameplay progress. To remove the app and its local data, choose <strong>Delete App</strong> on your iPhone. Offloading retains its documents and data.</p>
     </section>
 
     <section>
@@ -27,6 +28,8 @@
       <p>In versions that offer gameplay analytics, sharing starts off and is optional. The game works either way. If you choose to share, we use Google Analytics for Firebase to understand how people play, find trouble spots, and improve the game.</p>
       <ul>
         <li>Gameplay data includes race starts, finishes, and falls, along with the course or route, elapsed time, stars, the rider and gear you used, and the app build number. Fall sections refer to places on the course inside the game.</li>
+        <li>We record the app distribution channel and whether you complete a run share or open a challenge link. Sharing analytics records the share format and method. It excludes the shared content, link, and recipient details.</li>
+        <li>Starting with version 1.1.0, gameplay analytics also includes coins earned and spent, the items unlocked or purchased with coins, daily streak progress and recovery offers, changes to Daily Cup and streak reminder preferences, and whether you open the app from a reminder.</li>
         <li>Google Analytics also receives standard app and session data, such as app and operating system versions, device model, language, session activity, an app-instance identifier, and a randomly assigned Firebase user ID. Google Analytics can use your IP address to derive general location information. The game does not request your iPhone’s precise location.</li>
       </ul>
       <p>We use this data for analytics and game improvement. We do not sell it or use it for advertising, ad personalization, or tracking you across other companies’ apps or websites.</p>
@@ -36,7 +39,7 @@
     <section aria-labelledby="delete-analytics">
       <h2 id="delete-analytics">Delete gameplay analytics</h2>
       <p>In <strong>Settings → Gameplay analytics</strong>, choose <strong>Delete analytics data</strong> and confirm. The game turns sharing off immediately and asks Google to delete Analytics data associated with your randomly assigned Firebase user ID and any app-instance identifiers the game verified for that ID. If a version or installation has no verified app-instance identifier, the request covers the Firebase user ID. If you are offline, the game saves the request and retries when it can connect.</p>
-      <p>The status <strong>Google accepted deletion</strong> means Google received and accepted the request for processing. Existing aggregate reports may still include totals that were calculated before the request. The request leaves your local game progress, settings, and any support correspondence in place.</p>
+      <p>The status <strong>Google accepted your deletion request</strong> means Google received and accepted the request for processing. Existing aggregate reports may still include totals that were calculated before the request. The request leaves your local game progress, settings, and any support correspondence in place.</p>
       <p>We use Firebase Authentication to assign the random ID, Firebase App Check with Apple App Attest to verify that requests came from the app, and a Cloud Function to submit the request. These services process identifiers, verification information, and network information such as IP addresses. While sharing is enabled, we may verify and store an association between your Firebase user ID and app-instance identifier so you can request deletion for both. After Google accepts a request covering that identifier, we remove the active association and retain limited verification and request records, including hashed identifiers and the acceptance time, to prevent duplicate requests. Firebase Authentication records, verification records, and deletion receipts are handled separately from gameplay analytics. Contact us through support if you want help with those records or need to make a broader privacy request.</p>
       <p>Sharing stays off after Google accepts the request. If you opt in again, the game starts a new analytics identity.</p>
     </section>
